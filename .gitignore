@@ -1,6 +1,7 @@
 .venv/
 venv/
 data/
+plots/
 logs/
 *.db
 *.sqlite3

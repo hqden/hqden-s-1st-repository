@@ -81,7 +81,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "model_loaded": model_ready(),
-        "rows": int(len(df)) if df is not None else 0,
+        "rows": len(df) if df is not None else 0,
         "model_version": config.MODEL_VERSION,
     }
 
@@ -106,7 +106,7 @@ def group_stats(name: str) -> dict[str, Any] | None:
     missing_share = float(sub.isna().mean().mean())
     return {
         "group": name,
-        "count": int(len(sub)),
+        "count": len(sub),
         "median_target": median_val,
         "mean_target": mean_val,
         "missing_share": missing_share,
@@ -117,20 +117,14 @@ def top_features(limit: int = 10) -> dict[str, Any]:
     return {"features": _state["importance"][:limit]}
 
 
-def _build_features_row(item: PredictIn) -> pd.DataFrame:
-    raw = pd.DataFrame([item.model_dump()])
-    raw["created_at"] = pd.to_datetime(raw["created_at"])
-    raw["month"] = raw["created_at"].dt.month
-    raw["day_of_week"] = raw["created_at"].dt.dayofweek
-    raw["text_len"] = raw["text"].str.len()
-    return raw
+def predict(item: PredictIn):
+    from src.features import incident_features
 
-
-def predict(item: PredictIn) -> dict[str, Any]:
-    model = _state["model"]
-    features_df = _build_features_row(item)
-    pred = model.predict(features_df)
+    pred = int(
+        _state["model"].predict(incident_features(pd.DataFrame([item.model_dump()])))[0]
+    )
     return {
-        "prediction": float(pred[0]),
+        "prediction": pred,
         "model_version": config.MODEL_VERSION,
+        "impact": "Severity 3–4" if pred else "Severity 1–2",
     }

@@ -1,0 +1,48 @@
+{
+  "metrics": {
+    "train": 156669,
+    "test": 39168,
+    "excluded": 4163,
+    "cutoff": "2016-12-07 15:53:39",
+    "macro_f1": 0.9294168058891603,
+    "baseline": 0.3707951807228916,
+    "matrix": [
+      [
+        21321,
+        1761
+      ],
+      [
+        935,
+        15151
+      ]
+    ]
+  },
+  "health": {
+    "status": "ok",
+    "model_loaded": true,
+    "rows": 195837,
+    "model_version": "incident-v1"
+  },
+  "OH": {
+    "group": "OH",
+    "count": 753,
+    "median_target": 0.009999999776482582,
+    "mean_target": 0.04970783740282059,
+    "missing_share": 0.0
+  },
+  "ID": "A-12869",
+  "payload": {
+    "start": "2017-01-26T20:02:26.000",
+    "latitude": 37.935997009277344,
+    "longitude": -120.6440658569336,
+    "temperature": 41.0,
+    "visibility": 10.0,
+    "description": "Accident on Little John Rd near Quiver St."
+  },
+  "actual": 0,
+  "response": {
+    "prediction": 0,
+    "model_version": "incident-v1",
+    "impact": "Severity 1–2"
+  }
+}

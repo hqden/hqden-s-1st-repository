@@ -1,0 +1,19 @@
+src/features.py:131: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  out["has_route"] = desc.str.contains(ROUTE_RE).astype("int8")
+src/features.py:133: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  out["has_milepost"] = desc.str.contains(MILE_RE).astype("int8")
+Сохранено: data/processed/features.parquet, форма: (200000, 30)
+Отброшено колонок: 13
+  - Precipitation(in): почти константа (95.5%)
+  - flag_amenity: почти константа (99.1%)
+  - flag_railway: почти константа (99.0%)
+  - flag_station: почти константа (96.4%)
+  - flag_stop: почти константа (97.3%)
+  - has_milepost: почти константа (100.0%)
+  - kw_closed: почти константа (98.9%)
+  - kw_accident: почти константа (99.7%)
+  - kw_crash: почти константа (100.0%)
+  - state_freq: высокая корреляция (|r| > 0.9)
+  - timezone_freq: высокая корреляция (|r| > 0.9)
+  - state_acc_count: высокая корреляция (|r| > 0.9)
+  - desc_words: высокая корреляция (|r| > 0.9)

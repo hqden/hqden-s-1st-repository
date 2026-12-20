@@ -1,5 +1,5 @@
-from datetime import date
-from typing import Literal
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -28,14 +28,18 @@ class TopFeaturesOut(BaseModel):
 
 
 class PredictIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    city: Literal["москва", "санкт-петербург", "прочие"]
-    created_at: date
-    area: float = Field(gt=0, le=1000)
-    text: str = Field(min_length=1, max_length=5000)
+    model_config = ConfigDict(
+        extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
+    )
+    start: datetime
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    temperature: float = Field(ge=-150, le=150)
+    visibility: float = Field(ge=0, le=250)
+    description: str = Field(min_length=1, max_length=5000)
 
 
 class PredictOut(BaseModel):
-    prediction: float
+    prediction: int
     model_version: str
+    impact: str

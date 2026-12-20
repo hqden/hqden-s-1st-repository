@@ -25,7 +25,7 @@ class ApiClient:
         if response.status_code >= 400:
             try:
                 detail = response.json().get("detail", "")
-            except Exception:
+            except (ValueError, AttributeError):
                 detail = response.text
             if isinstance(detail, list):
                 detail = "неверные поля: " + ", ".join(

@@ -11,3 +11,6 @@ __pycache__/
 .env
 .idea/
 models/
+reports/*.log
+reports/*.ipynb
+reports/kernel.txt

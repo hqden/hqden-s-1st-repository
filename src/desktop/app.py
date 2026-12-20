@@ -12,8 +12,8 @@ class App(tk.Tk):
     def __init__(self, client: ApiClient):
         super().__init__()
         self.client = client
-        self.title("Клиент сервиса (ЛР4)")
-        self.geometry("620x520")
+        self.title("US Accidents • Оценка влияния ДТП")
+        self.geometry("710x620")
         self.results: queue.Queue = queue.Queue()
         self.buttons: list[tk.Button] = []
 
@@ -23,39 +23,28 @@ class App(tk.Tk):
     def _build_ui(self):
         pad = {"padx": 8, "pady": 4}
 
-        form = ttk.LabelFrame(self, text="Параметры для предсказания (/predict)")
+        form = ttk.LabelFrame(self, text="ДТП • влияние на движение (1–2 или 3–4)")
         form.pack(fill="x", padx=10, pady=8)
-
-        ttk.Label(form, text="Город (city):").grid(row=0, column=0, sticky="w", **pad)
-        self.city_var = tk.StringVar(value="москва")
-        self.city_box = ttk.Combobox(
-            form,
-            textvariable=self.city_var,
-            values=["москва", "санкт-петербург", "прочие"],
-            state="readonly",
-            width=25,
-        )
-        self.city_box.grid(row=0, column=1, sticky="ew", **pad)
-
-        ttk.Label(form, text="Дата (created_at):").grid(
-            row=1, column=0, sticky="w", **pad
-        )
-        self.date_var = tk.StringVar(value="2024-03-01")
-        ttk.Entry(form, textvariable=self.date_var).grid(
-            row=1, column=1, sticky="ew", **pad
-        )
-
-        ttk.Label(form, text="Площадь (area):").grid(row=2, column=0, sticky="w", **pad)
-        self.area_var = tk.StringVar(value="42.0")
-        ttk.Entry(form, textvariable=self.area_var).grid(
-            row=2, column=1, sticky="ew", **pad
-        )
-
-        ttk.Label(form, text="Текст (text):").grid(row=3, column=0, sticky="w", **pad)
-        self.text_var = tk.StringVar(value="светлая квартира")
-        ttk.Entry(form, textvariable=self.text_var).grid(
-            row=3, column=1, sticky="ew", **pad
-        )
+        self.fields = {}
+        for i, (key, label, value) in enumerate(
+            [
+                ("start", "Время начала", "2017-01-26T20:02:26"),
+                ("latitude", "Широта", "37.935997"),
+                ("longitude", "Долгота", "-120.644066"),
+                ("temperature", "Температура, °F", "41"),
+                ("visibility", "Видимость, мили", "10"),
+                (
+                    "description",
+                    "Описание",
+                    "Accident on Little John Rd near Quiver St.",
+                ),
+            ]
+        ):
+            ttk.Label(form, text=label).grid(row=i, column=0, sticky="w", **pad)
+            self.fields[key] = tk.StringVar(value=value)
+            ttk.Entry(form, textvariable=self.fields[key]).grid(
+                row=i, column=1, sticky="ew", **pad
+            )
 
         form.columnconfigure(1, weight=1)
 
@@ -64,8 +53,8 @@ class App(tk.Tk):
         )
         group_frame.pack(fill="x", padx=10, pady=4)
 
-        ttk.Label(group_frame, text="Группа:").pack(side="left", **pad)
-        self.group_var = tk.StringVar(value="москва")
+        ttk.Label(group_frame, text="Штат:").pack(side="left", **pad)
+        self.group_var = tk.StringVar(value="OH")
         ttk.Entry(group_frame, textvariable=self.group_var).pack(
             side="left", fill="x", expand=True, **pad
         )
@@ -110,7 +99,7 @@ class App(tk.Tk):
             self.results.put(("ok", call()))
         except ApiError as error:
             self.results.put(("error", str(error)))
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - always notify the Tk main loop
             self.results.put(("error", f"Непредвиденная ошибка: {error}"))
 
     def on_health(self):
@@ -124,13 +113,7 @@ class App(tk.Tk):
         self._send(lambda: self.client.top_features(10))
 
     def on_predict(self):
-        area_raw = self.area_var.get().strip()
-        payload = {
-            "city": self.city_var.get().strip(),
-            "created_at": self.date_var.get().strip(),
-            "area": area_raw,
-            "text": self.text_var.get().strip(),
-        }
+        payload = {k: v.get().strip() for k, v in self.fields.items()}
         self._send(lambda: self.client.predict(payload))
 
     def poll(self):

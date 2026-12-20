@@ -3,10 +3,12 @@ from fastapi.testclient import TestClient
 from src.api.main import app
 
 VALID = {
-    "city": "москва",
-    "created_at": "2024-03-01",
-    "area": 42.0,
-    "text": "светлая квартира",
+    "start": "2016-02-08T05:46:00",
+    "latitude": 39.865147,
+    "longitude": -84.058723,
+    "temperature": 36.9,
+    "visibility": 10,
+    "description": "Right lane blocked due to accident on I-70 East",
 }
 
 
@@ -16,15 +18,15 @@ def test_health(api_env):
     assert response.status_code == 200
     data = response.json()
     assert data["model_loaded"] is True
-    assert data["rows"] == 60
+    assert data["rows"] == 5
 
 
 def test_group_stats(api_env):
     with TestClient(app) as client:
-        response = client.get("/groups/москва/stats")
+        response = client.get("/groups/OH/stats")
     assert response.status_code == 200
     data = response.json()
-    assert data["count"] > 0
+    assert data["count"] == 5
     assert "median_target" in data
     assert "mean_target" in data
     assert "missing_share" in data
@@ -32,7 +34,7 @@ def test_group_stats(api_env):
 
 def test_group_unknown(api_env):
     with TestClient(app) as client:
-        response = client.get("/groups/несуществующий_город/stats")
+        response = client.get("/groups/ZZ/stats")
     assert response.status_code == 404
 
 
@@ -47,12 +49,12 @@ def test_predict_ok(api_env):
     with TestClient(app) as client:
         response = client.post("/predict", json=VALID)
     assert response.status_code == 200
-    assert isinstance(response.json()["prediction"], float)
+    assert response.json()["prediction"] in (0, 1)
 
 
 def test_predict_invalid(api_env):
     with TestClient(app) as client:
-        bad = {**VALID, "area": -5}
+        bad = {**VALID, "visibility": -5}
         response = client.post("/predict", json=bad)
     assert response.status_code == 422
 

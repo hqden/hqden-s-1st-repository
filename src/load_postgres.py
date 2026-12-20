@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-CLEAN_PARQUET = Path("data/processed/us_accidents_clean.parquet")
+CLEAN_PARQUET = Path("data/interim/sample_clean.parquet")
 SCHEMA_SQL = Path("sql/schema_postgres.sql")
 
 conn = psycopg2.connect(
@@ -141,11 +141,11 @@ t_agg = time.perf_counter() - t1
 
 q_date = """
     SELECT COUNT(*) FROM accidents
-    WHERE start_time >= '2022-01-01' AND start_time < '2023-01-01'
+    WHERE start_time >= '2016-01-01' AND start_time < '2017-01-01'
 """
 t1 = time.perf_counter()
 cur.execute(q_date)
-cnt_2022 = cur.fetchone()[0]
+cnt_2016 = cur.fetchone()[0]
 t_date_no_idx = time.perf_counter() - t1
 
 print("6. Создание индекса на start_time...")
@@ -158,7 +158,7 @@ t_idx = time.perf_counter() - t1
 
 t1 = time.perf_counter()
 cur.execute(q_date)
-cnt_2022_idx = cur.fetchone()[0]
+cnt_2016_idx = cur.fetchone()[0]
 t_date_idx = time.perf_counter() - t1
 
 cur.close()
@@ -169,7 +169,7 @@ print(f"Время загрузки (COPY), с:             {load_time:.2f}")
 print(f"Объём БД, МБ:                         {db_mb:.2f}")
 print(f"Всего записей:                        {cnt}")
 print(f"Запрос с агрегированием, с:           {t_agg:.3f}")
-print(f"Выборка за 2022 без индекса, с:       {t_date_no_idx:.3f} (строк: {cnt_2022})")
+print(f"Выборка за 2016 без индекса, с:       {t_date_no_idx:.3f} (строк: {cnt_2016})")
 print(f"Создание индекса, с:                  {t_idx:.2f}")
-print(f"Выборка за 2022 с индексом, с:        {t_date_idx:.3f} (строк: {cnt_2022_idx})")
+print(f"Выборка за 2016 с индексом, с:        {t_date_idx:.3f} (строк: {cnt_2016_idx})")
 print("\nТоп-5 штатов:", agg)

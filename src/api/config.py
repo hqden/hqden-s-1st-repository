@@ -1,10 +1,11 @@
 import os
 from pathlib import Path
 
-FEATURES_PATH = Path(os.getenv("FEATURES_PATH", "data/processed/features.parquet"))
-MODEL_PATH = Path(os.getenv("MODEL_PATH", "models/regressor.joblib"))
-IMPORTANCE_PATH = Path(os.getenv("IMPORTANCE_PATH", "models/importance.json"))
-MODEL_VERSION = os.getenv("MODEL_VERSION", "v1.0")
-
-GROUP_COL = os.getenv("GROUP_COL", "city")
-TARGET_COL = os.getenv("TARGET_COL", "price")
+DEMO = os.getenv("INCIDENT_DEMO") == "1"
+ROOT = Path("models/demo" if DEMO else "models")
+FEATURES_PATH = ROOT / "groups.parquet"
+MODEL_PATH = ROOT / "incident.joblib"
+IMPORTANCE_PATH = ROOT / "weights.json"
+MODEL_VERSION = "demo-5" if DEMO else "incident-v1"
+GROUP_COL = "State"
+TARGET_COL = "Distance(mi)"

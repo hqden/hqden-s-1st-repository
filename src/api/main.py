@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Сервис набора (ЛР4)", lifespan=lifespan)
+app = FastAPI(title="US Accidents • Оценка влияния ДТП", lifespan=lifespan)
 
 
 @app.middleware("http")

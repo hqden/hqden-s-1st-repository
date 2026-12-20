@@ -5,7 +5,7 @@ import time
 import pandas as pd
 import polars as pl
 
-PARQUET_PATH = Path("data/processed/us_accidents_opt.parquet")
+PARQUET_PATH = Path("data/interim/sample_clean.parquet")
 REPEATS = 3
 
 

@@ -99,8 +99,8 @@ def main():
     out_dir = Path("models")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Обучаем лучшие модели (RandomForest) и сохраняем
-    reg_model = make_reg_models(feat_cols)["Деревья (RandomForest)"]
+    # Сохраняем медианный регрессор и классификатор RandomForest
+    reg_model = make_reg_models(feat_cols)["Baseline"]
     reg_model.fit(X_tr, yr_tr)
     joblib.dump(reg_model, out_dir / "regressor.joblib")
 

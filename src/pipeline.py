@@ -99,8 +99,10 @@ def run_pipeline(input_path: Path, output_path: Path, sample: bool = False) -> N
     log.info("Чтение %s...", input_path)
     if input_path.suffix == ".parquet":
         df = pd.read_parquet(input_path)
-    elif input_path.suffix == ".csv":
-        df = pd.read_csv(input_path)
+    elif input_path.name.endswith((".csv", ".csv.gz")):
+        df = pd.read_csv(
+            input_path, dtype={"Zipcode": "string"}, nrows=200_000 if sample else None
+        )
     else:
         raise ValueError(f"Неподдерживаемый формат: {input_path.suffix}")
 

@@ -94,7 +94,9 @@ def build_features(df):
     for col in ["City", "County", "State", "Weather_Condition", "Timezone"]:
         if col in df.columns:
             freq_map = df[col].value_counts(normalize=True)
-            out[f"{col.lower()}_freq"] = df[col].map(freq_map).astype("float32").fillna(0)
+            out[f"{col.lower()}_freq"] = (
+                df[col].map(freq_map).astype("float32").fillna(0)
+            )
 
     for col in [
         "Amenity",
@@ -175,3 +177,23 @@ if __name__ == "__main__":
     print(f"Отброшено колонок: {len(dropped_info)}")
     for k, v in dropped_info.items():
         print(f"  - {k}: {v}")
+
+
+def incident_features(raw):
+    """Common input mapping for both online and offline classification."""
+    ts = pd.to_datetime(raw["start"], format="mixed")
+    desc = raw["description"].str.lower()
+    return pd.DataFrame(
+        {
+            "latitude": raw.latitude,
+            "longitude": raw.longitude,
+            "temperature": raw.temperature,
+            "visibility": raw.visibility,
+            "hour": ts.dt.hour,
+            "weekday": ts.dt.day_of_week,
+            "route": desc.str.contains(r"\b(?:i|us)[ -]\d+").astype(int),
+            "exit": desc.str.contains(r"\bexits?\b").astype(int),
+            "blocked": desc.str.contains(r"\bblocked\b").astype(int),
+            "length": desc.str.len(),
+        }
+    )
